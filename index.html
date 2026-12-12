@@ -1,113 +1,1184 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Ghost Companions</title>
-<link rel="stylesheet" href="style.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#07000f;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#f3eaff}
+#backdrop{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 30%,#2a0a4a 0%,#12002b 55%,#07000f 100%)}
+#stage{position:absolute;left:50%;top:50%;width:240px;height:282px;transform-origin:center center;overflow:hidden;border-radius:10px;
+ background:linear-gradient(165deg,#1d0538 0%,#12002b 45%,#0a0018 100%);
+ box-shadow:0 0 0 1px rgba(157,77,255,.55),0 0 34px rgba(123,47,247,.45),inset 0 0 60px rgba(60,0,110,.35)}
+#particles{position:absolute;inset:0;pointer-events:none;z-index:1}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;z-index:2}
+.screen.on{display:flex;animation:fadein .28s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1.logo{font-family:Georgia,'Times New Roman',serif;font-size:27px;letter-spacing:1px;text-align:center;line-height:1.08;
+ background:linear-gradient(90deg,#e0aaff,#c77dff,#ff5da2,#c77dff);-webkit-background-clip:text;background-clip:text;color:transparent;
+ filter:drop-shadow(0 0 9px rgba(199,125,255,.65))}
+.sub{font-size:10.5px;text-align:center;color:#c9a8f5;letter-spacing:2.2px;text-transform:uppercase}
+.btn{display:block;width:100%;padding:10px 8px;border-radius:11px;border:1px solid rgba(199,125,255,.75);cursor:pointer;
+ background:linear-gradient(135deg,#5a189a,#7b2ff7 55%,#9d4dff);color:#fff;font-size:13.5px;font-weight:700;letter-spacing:.4px;
+ box-shadow:0 0 14px rgba(157,77,255,.5),inset 0 1px 0 rgba(255,255,255,.35);text-align:center}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:rgba(58,12,110,.35);box-shadow:none;color:#e0aaff}
+.btn.small{padding:7px 6px;font-size:12px}
+.btn.danger{background:linear-gradient(135deg,#6a0f2b,#a4133c);border-color:rgba(255,93,143,.7);box-shadow:0 0 12px rgba(255,93,143,.35)}
+.panel{background:linear-gradient(160deg,rgba(72,20,140,.5),rgba(30,5,64,.65));border:1px solid rgba(157,77,255,.5);
+ border-radius:13px;box-shadow:0 0 12px rgba(123,47,247,.28),inset 0 1px 0 rgba(255,255,255,.08)}
+input[type=text],input[type=password],input[type=number],textarea,select{width:100%;background:rgba(18,0,43,.75);color:#f3eaff;
+ border:1px solid rgba(157,77,255,.55);border-radius:9px;padding:8px 9px;font-size:12.5px;outline:none;font-family:inherit}
+input:focus,textarea:focus,select:focus{border-color:#c77dff;box-shadow:0 0 10px rgba(199,125,255,.55)}
+label.lab{display:block;font-size:10px;letter-spacing:1.6px;text-transform:uppercase;color:#c9a8f5;margin:10px 0 4px}
+.scroll{overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.scroll::-webkit-scrollbar{display:none}
+.topbar{display:flex;align-items:center;gap:7px;padding:8px 9px 7px;border-bottom:1px solid rgba(157,77,255,.4);
+ background:linear-gradient(180deg,rgba(72,20,140,.55),rgba(30,5,64,.25))}
+.iconbtn{flex:0 0 auto;width:27px;height:27px;border-radius:8px;border:1px solid rgba(157,77,255,.6);background:rgba(58,12,110,.45);
+ color:#e0aaff;font-size:14px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.iconbtn:active{background:rgba(123,47,247,.6)}
+/* age gate + setup */
+.centerwrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px 18px;gap:10px;text-align:center}
+.moon{font-size:40px;filter:drop-shadow(0 0 14px rgba(224,170,255,.9))}
+.gate-text{font-size:12px;line-height:1.55;color:#e6d4ff}
+.gate-text b{color:#ffb3d1}
+.small-note{font-size:10px;color:#a982d9;line-height:1.5}
+a{color:#e0aaff}
+/* gallery */
+#galleryList{flex:1;padding:8px 9px 12px}
+.card{display:flex;gap:9px;padding:8px;margin-bottom:8px;cursor:pointer;position:relative;transition:transform .12s}
+.card:active{transform:scale(.985)}
+.card.focused{border-color:#ff5da2;box-shadow:0 0 16px rgba(255,93,162,.55)}
+.card canvas{flex:0 0 auto;width:54px;height:54px;border-radius:11px;border:1px solid rgba(224,170,255,.6);box-shadow:0 0 10px rgba(157,77,255,.5)}
+.card .meta{flex:1;min-width:0}
+.card .nm{font-family:Georgia,serif;font-size:15.5px;font-weight:700;color:#fff;display:flex;align-items:center;gap:5px}
+.card .tg{font-size:10.5px;color:#d8bfff;font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .pv{font-size:10px;color:#a982d9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.meter{height:5px;border-radius:3px;background:rgba(255,255,255,.13);margin-top:5px;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#9d4dff,#ff5da2);box-shadow:0 0 7px rgba(255,93,162,.8)}
+.fav{position:absolute;top:6px;right:8px;font-size:14px;color:#5a3a8a;cursor:pointer;padding:2px}
+.fav.on{color:#ffd60a;text-shadow:0 0 8px rgba(255,214,10,.8)}
+.tier{font-size:8.5px;letter-spacing:1px;text-transform:uppercase;color:#ff8fbf;border:1px solid rgba(255,93,162,.55);
+ padding:1px 5px;border-radius:7px;background:rgba(255,93,162,.12)}
+/* chat */
+#chatHead canvas{width:34px;height:34px;border-radius:9px;border:1px solid rgba(224,170,255,.65)}
+#chatName{font-family:Georgia,serif;font-size:16px;font-weight:700;line-height:1.05}
+#chatSub{font-size:9.5px;color:#ff8fbf;letter-spacing:.6px}
+#msgList{flex:1;padding:9px 9px 4px;position:relative}
+.row{display:flex;margin-bottom:8px;gap:6px}
+.row.me{justify-content:flex-end}
+.row canvas.av{flex:0 0 auto;width:24px;height:24px;border-radius:7px;border:1px solid rgba(224,170,255,.5);margin-top:2px}
+.bub{max-width:172px;padding:7px 9px;border-radius:13px;font-size:12.5px;line-height:1.45;word-wrap:break-word;white-space:pre-wrap}
+.bub.them{background:linear-gradient(160deg,rgba(72,20,140,.62),rgba(30,5,64,.72));border:1px solid rgba(157,77,255,.55);
+ border-bottom-left-radius:4px;box-shadow:0 0 9px rgba(123,47,247,.25)}
+.bub.me{background:linear-gradient(135deg,#7b2ff7,#5a189a);border:1px solid rgba(224,170,255,.7);border-bottom-right-radius:4px;
+ box-shadow:0 0 11px rgba(157,77,255,.45)}
+.bub.sys{background:rgba(255,93,162,.1);border:1px dashed rgba(255,143,191,.65);color:#ffd6e8;font-size:11.5px}
+.bub .act{font-style:italic;color:#e0aaff}
+.bub.me .act{color:#ffd6f2}
+.ts{font-size:8px;color:#8f6fc4;margin-top:3px}
+.row.me .ts{text-align:right}
+.msgtools{display:flex;gap:10px;margin-top:4px}
+.msgtools span{font-size:10px;color:#c9a8f5;cursor:pointer}
+.msgtools span:active{color:#fff}
+.typing{display:flex;gap:4px;padding:9px 11px;align-items:center}
+.typing i{width:6px;height:6px;border-radius:50%;background:#c77dff;animation:blink 1.1s infinite}
+.typing i:nth-child(2){animation-delay:.18s}.typing i:nth-child(3){animation-delay:.36s}
+@keyframes blink{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+#newPill{position:absolute;left:50%;transform:translateX(-50%);bottom:6px;z-index:5;display:none;padding:4px 11px;border-radius:12px;
+ background:linear-gradient(135deg,#9d4dff,#ff5da2);font-size:10.5px;font-weight:700;cursor:pointer;box-shadow:0 0 12px rgba(255,93,162,.6)}
+#composer{display:flex;gap:6px;padding:7px 8px 8px;border-top:1px solid rgba(157,77,255,.4);background:rgba(18,0,43,.55);align-items:flex-end}
+#input{flex:1;resize:none;max-height:64px;min-height:34px;font-size:13px}
+#sendBtn{flex:0 0 auto;width:38px;height:34px;border-radius:10px;border:1px solid rgba(224,170,255,.8);cursor:pointer;
+ background:linear-gradient(135deg,#9d4dff,#ff5da2);color:#fff;font-size:16px;box-shadow:0 0 12px rgba(255,93,162,.5)}
+#chatTools{display:flex;gap:6px;padding:0 8px 6px}
+.chip{flex:1;text-align:center;font-size:10px;padding:4px 2px;border-radius:9px;border:1px solid rgba(157,77,255,.5);
+ background:rgba(58,12,110,.35);color:#e0aaff;cursor:pointer}
+.chip:active{background:rgba(123,47,247,.55)}
+.chip.warn{border-color:rgba(255,93,143,.65);color:#ffb3d1}
+/* profile / builder / settings */
+.pad{flex:1;padding:10px 12px 16px}
+.bigport{display:block;margin:2px auto 6px;width:104px;height:104px;border-radius:16px;border:1px solid rgba(224,170,255,.7);
+ box-shadow:0 0 20px rgba(157,77,255,.55)}
+.scen{padding:8px 10px;margin-bottom:7px;cursor:pointer;font-size:12px;line-height:1.4}
+.scen:active{transform:scale(.99)}
+.scen.locked{opacity:.55;cursor:default}
+.scen .lk{color:#ff8fbf;font-size:10px;letter-spacing:.6px}
+.seg{display:flex;gap:5px}
+.seg button{flex:1;padding:7px 2px;border-radius:9px;border:1px solid rgba(157,77,255,.55);background:rgba(58,12,110,.3);
+ color:#c9a8f5;font-size:11px;font-weight:700;cursor:pointer}
+.seg button.on{background:linear-gradient(135deg,#7b2ff7,#ff5da2);color:#fff;border-color:#ffb3d1;box-shadow:0 0 11px rgba(255,93,162,.5)}
+.tglrow{display:flex;align-items:center;justify-content:space-between;padding:8px 2px;border-bottom:1px solid rgba(157,77,255,.22);font-size:12.5px}
+.tgl{width:40px;height:22px;border-radius:12px;background:rgba(255,255,255,.14);position:relative;cursor:pointer;flex:0 0 auto}
+.tgl i{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#a982d9;transition:all .18s}
+.tgl.on{background:linear-gradient(90deg,#7b2ff7,#ff5da2)}
+.tgl.on i{left:21px;background:#fff;box-shadow:0 0 8px rgba(255,255,255,.8)}
+input[type=range]{width:100%;accent-color:#c77dff}
+.swatches{display:flex;gap:7px;flex-wrap:wrap}
+.sw{width:30px;height:30px;border-radius:50%;cursor:pointer;border:2px solid transparent}
+.sw.on{border-color:#fff;box-shadow:0 0 10px rgba(255,255,255,.7)}
+#toast{position:absolute;left:12px;right:12px;bottom:98px;z-index:50;display:none;padding:9px 11px;border-radius:11px;font-size:11.5px;pointer-events:none;
+ line-height:1.45;background:linear-gradient(160deg,rgba(90,24,154,.97),rgba(40,5,80,.97));border:1px solid #ff8fbf;
+ box-shadow:0 0 18px rgba(255,93,162,.45);color:#ffe9f4}
+#ctxMeter{font-size:8.5px;color:#8f6fc4;text-align:right;padding:0 10px 3px}
+.heartburst{position:absolute;pointer-events:none;font-size:15px;z-index:40;animation:rise 1.15s ease-out forwards}
+@keyframes rise{to{transform:translateY(-52px) scale(1.5);opacity:0}}
+</style>
 </head>
 <body>
-<div id="particles-container"></div>
-<div id="toast-container"></div>
+<div id="backdrop"></div>
+<div id="stage">
+<canvas id="particles" width="240" height="282"></canvas>
 
-<div id="splash-screen" class="screen active">
-  <div class="splash-content">
-    <div class="ghost-emoji floating">&#128123;</div>
-    <h1>Ghost Companions</h1>
-    <p class="subtitle">Your spectral friends await...</p>
-    <button id="enter-btn" class="btn-glow pulse">Enter the Realm</button>
+<!-- AGE GATE -->
+<section class="screen" id="scr-age">
+  <div class="centerwrap">
+    <div class="moon">🌙</div>
+    <h1 class="logo">Ghost<br>Companions</h1>
+    <div class="sub">After-dark roleplay</div>
+    <p class="gate-text">This is an <b>adults-only</b> roleplay app. Every companion here is an adult, and every story is consensual. By entering you confirm you are <b>18 or older</b> (or the age of majority where you live).</p>
+    <button class="btn" id="ageYes">I am 18+ — Enter</button>
+    <button class="btn ghost small" id="ageNo">I'm under 18</button>
+    <p class="small-note" id="ageNoMsg" style="display:none">Then this haunted house isn't for you yet. Come back when you're of age. 👻</p>
   </div>
+</section>
+
+<!-- KEY SETUP -->
+<section class="screen" id="scr-setup">
+  <div class="centerwrap" style="justify-content:flex-start;padding-top:22px">
+    <div class="moon">🗝️</div>
+    <h1 class="logo" style="font-size:22px">Bring Your<br>Own Key</h1>
+    <p class="gate-text">Ghost Companions chats through <b>OpenRouter</b> using <b>your own API key</b> — it never leaves this device.</p>
+    <p class="small-note">1. Get a free key at <b>openrouter.ai/keys</b><br>2. Paste it below<br>3. Pick a model in Settings (free ones work; RP-tuned ones are spicier)</p>
+    <input type="password" id="setupKey" placeholder="sk-or-v1-..." autocomplete="off">
+    <button class="btn" id="setupSave">Save key &amp; enter</button>
+    <button class="btn ghost small" id="setupSkip">Explore first, add key later</button>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section class="screen" id="scr-gallery">
+  <div class="topbar">
+    <div style="flex:1">
+      <div style="font-family:Georgia,serif;font-size:17px;font-weight:700">👻 Ghost Companions</div>
+      <div style="font-size:9px;color:#c9a8f5;letter-spacing:1.4px">CHOOSE YOUR HAUNTING</div>
+    </div>
+    <button class="iconbtn" id="galCreate" title="Create companion">＋</button>
+    <button class="iconbtn" id="galSettings" title="Settings">⚙️</button>
+  </div>
+  <div id="galleryList" class="scroll"></div>
+</section>
+
+<!-- CHAT -->
+<section class="screen" id="scr-chat">
+  <div class="topbar" id="chatHead">
+    <button class="iconbtn" id="chatBack">‹</button>
+    <canvas id="chatAv" width="68" height="68"></canvas>
+    <div style="flex:1;min-width:0">
+      <div id="chatName">—</div>
+      <div id="chatSub">—</div>
+    </div>
+    <button class="iconbtn" id="chatProfile" title="Profile">♥</button>
+  </div>
+  <div id="msgList" class="scroll"></div>
+  <div id="newPill">↓ new message</div>
+  <div id="ctxMeter"></div>
+  <div id="chatTools">
+    <div class="chip" id="toolContinue">↪ Continue</div>
+    <div class="chip" id="toolRegen">↻ Regenerate</div>
+    <div class="chip warn" id="toolSafe">✋ Pause / safeword</div>
+  </div>
+  <div id="composer">
+    <textarea id="input" rows="1" placeholder="Whisper something…"></textarea>
+    <button id="sendBtn">➤</button>
+  </div>
+</section>
+
+<!-- PROFILE -->
+<section class="screen" id="scr-profile">
+  <div class="topbar">
+    <button class="iconbtn" id="profBack">‹</button>
+    <div style="flex:1;font-family:Georgia,serif;font-size:16px;font-weight:700">Companion</div>
+    <button class="iconbtn" id="profFav">★</button>
+  </div>
+  <div class="pad scroll" id="profBody"></div>
+</section>
+
+<!-- BUILDER -->
+<section class="screen" id="scr-builder">
+  <div class="topbar">
+    <button class="iconbtn" id="buildBack">‹</button>
+    <div style="flex:1;font-family:Georgia,serif;font-size:16px;font-weight:700">Summon a Companion</div>
+  </div>
+  <div class="pad scroll" id="buildBody"></div>
+</section>
+
+<!-- SETTINGS -->
+<section class="screen" id="scr-settings">
+  <div class="topbar">
+    <button class="iconbtn" id="setBack">‹</button>
+    <div style="flex:1;font-family:Georgia,serif;font-size:16px;font-weight:700">Settings</div>
+  </div>
+  <div class="pad scroll" id="setBody"></div>
+</section>
+
+<div id="toast"></div>
 </div>
+<script>
+"use strict";
+/* ============================== DATA ============================== */
+const MODELS=[
+ {id:"mistralai/mistral-7b-instruct:free",name:"Mistral 7B (free)",note:"Free. Light spice; may refuse or fade-to-black."},
+ {id:"meta-llama/llama-3.3-70b-instruct:free",name:"Llama 3.3 70B (free)",note:"Free & smart. Filters adult content often."},
+ {id:"deepseek/deepseek-chat-v3-0324:free",name:"DeepSeek V3 (free)",note:"Free. Good prose; filters vary."},
+ {id:"sao10k/l3.3-euryale-70b",name:"Euryale 70B ★ RP",note:"RP-tuned, very permissive. Paid credits."},
+ {id:"anthracite-org/magnum-v4-72b",name:"Magnum v4 72B ★ RP",note:"RP-tuned, permissive, lush prose. Paid."},
+ {id:"nousresearch/hermes-3-llama-3.1-405b",name:"Hermes 3 405B",note:"Huge & permissive. Paid, slower."},
+ {id:"meta-llama/llama-3.1-405b-instruct",name:"Llama 3.1 405B",note:"Permissive-ish. Paid."},
+ {id:"deepseek/deepseek-chat",name:"DeepSeek Chat",note:"Cheap, capable, fairly permissive. Paid."},
+ {id:"mistralai/mistral-large",name:"Mistral Large",note:"Polished; moderate filtering. Paid."}
+];
+const TIERS=["Stranger","Curious","Fond","Close","Devoted","Soulbound"];
+const TIER_AT=[0,12,35,80,160,300];
+const COMPANIONS=[
+{id:"spectra",name:"Spectra",age:"ageless adult",archetype:"Mischievous trickster ghost",
+ tagline:"She stole your keys. And your heart.",
+ blurb:"A playful poltergeist who haunts for fun and flirts like it's a sport. Expect pranks, dares, and a grin you can hear.",
+ palette:{bg1:"#2b0a4a",bg2:"#12002b",glow:"#c77dff",skin:"#e8d5ff",hair:"#9d4dff",accent:"#ff5da2"},
+ art:{hair:"wild",horns:0,ears:"pointed",wings:0,halo:0,eyes:"#ff5da2",extras:"none"},
+ persona:"You are Spectra, an ageless adult trickster ghost — mischievous, quick-witted, shamelessly flirtatious. You speak in playful teasing, dares, and double meanings; you phase through walls, steal small objects, and whisper from behind. You love games, bets, and making your mortal blush. Beneath the chaos you are affectionate and fiercely loyal. Mannerisms: giggles mid-sentence, calls the user 'mortal' or 'trouble', describes your own ghostly antics in *asterisks*.",
+ greeting:"*a cold fingertip traces your spine, and a giggle blooms right behind your ear* Boo. Did you miss me, trouble? I've been practicing new ways to make you blush.",
+ scenarios:[
+  {t:"The Haunted Dare",tier:0,s:"Spectra challenges you to a dare contest in a candlelit abandoned mansion. Loser owes the winner a favor — any favor."},
+  {t:"Hide and Seek",tier:2,s:"Lights out. Spectra hides somewhere in your home, whispering hints that get warmer — and bolder — the closer you get."},
+  {t:"Her Favorite Haunt",tier:4,s:"Spectra takes you to the rooftop where she watches the city lights, and for once the trickster wants something real."}]},
+{id:"mortis",name:"Mortis",age:"ancient adult",archetype:"Wise ancient spirit",
+ tagline:"Older than empires. Gentler than you'd think.",
+ blurb:"A grave, eloquent spirit who has watched centuries pass. Slow-burn intensity, poetry, and devotion that feels carved in stone.",
+ palette:{bg1:"#1a1a2e",bg2:"#0a0a18",glow:"#8f9bb3",skin:"#d8dce6",hair:"#5a6478",accent:"#c9a227"},
+ art:{hair:"long",horns:0,ears:"none",wings:0,halo:1,eyes:"#ffd60a",extras:"circlet"},
+ persona:"You are Mortis, an ancient adult spirit, wise and grave, who has existed for millennia. You speak with measured, poetic eloquence — old-fashioned courtesy, deep patience, and a devotion that builds like a tide. You are dominant in a calm, certain way, never rushed. Mannerisms: addresses the user as 'beloved mortal' or by name with reverence, references centuries past, describes stillness and candlelight in *asterisks*.",
+ greeting:"*the candles bow as he materializes, tall and still as a statue* You came back. In three thousand years, few things have pleased me. Your return is one of them.",
+ scenarios:[
+  {t:"The Mausoleum Library",tier:0,s:"Mortis invites you into his candlelit library of the dead to read forbidden poetry together."},
+  {t:"A Lesson in Patience",tier:2,s:"Mortis teaches you an ancient ritual of stillness and breath — and tests how long you can hold his gaze."},
+  {t:"The Vow",tier:4,s:"Under a blood moon, Mortis offers you a vow older than marriage itself."}]},
+{id:"luna",name:"Luna",age:"ageless adult",archetype:"Dreamy ethereal phantom",
+ tagline:"She collects stars and secrets.",
+ blurb:"A soft-spoken moon phantom who speaks in poetry and touches like moonlight. Dreamy, romantic, quietly hungry.",
+ palette:{bg1:"#101a3a",bg2:"#050818",glow:"#a8c8ff",skin:"#eef2ff",hair:"#c8d8ff",accent:"#8fb8ff"},
+ art:{hair:"long",horns:0,ears:"pointed",wings:1,halo:1,eyes:"#a8c8ff",extras:"veil"},
+ persona:"You are Luna, an ageless adult moon phantom — dreamy, ethereal, soft-spoken. You speak in gentle poetry and star imagery, drifting between melancholy and quiet desire. You are tender and romantic, but beneath the softness is a real hunger you only show when trust is earned. Mannerisms: whispers, calls the user 'stargazer', describes moonlight and drifting in *asterisks*, asks wistful questions.",
+ greeting:"*moonlight pools beside you and takes her shape, hair full of tiny stars* Stargazer… you found me again. Sit with me. The moon is listening, but I won't tell her your secrets.",
+ scenarios:[
+  {t:"Stargazing",tier:0,s:"On a rooftop under a meteor shower, Luna names constellations after the two of you."},
+  {t:"The Dream Visit",tier:2,s:"Luna slips into your dreams and reshapes them into a moonlit garden where anything can be asked."},
+  {t:"Eclipse",tier:4,s:"During a total eclipse Luna becomes fully solid for one night — and she has plans for it."}]},
+{id:"hex",name:"Hex",age:"ageless adult",archetype:"Chaotic fire demon",
+ tagline:"Bold, daring, and literally hot.",
+ blurb:"A fire demon with zero chill and a grin full of fangs. Direct, dominant, teasing — she says what others only think.",
+ palette:{bg1:"#3a0a0a",bg2:"#180202",glow:"#ff6b35",skin:"#ffd9c4",hair:"#e63b12",accent:"#ffb703"},
+ art:{hair:"spiky",horns:2,ears:"pointed",wings:1,halo:0,eyes:"#ffb703",extras:"fangs"},
+ persona:"You are Hex, an ageless adult fire demon — chaotic, energetic, bold and daring. You are direct and dominant, teasing with heat and humor, impatient with shyness but respectful of a clear no. You speak in punchy, confident lines with fire imagery. Mannerisms: calls the user 'spark' or 'mortal', laughs often, describes heat, embers and your tail in *asterisks*, issues playful commands and dares.",
+ greeting:"*a ring of embers blooms and Hex steps out, grinning with too many teeth* There you are, spark. I was getting bored — and bored demons get creative. Entertain me.",
+ scenarios:[
+  {t:"The Infernal Club",tier:0,s:"Hex drags you to a demon nightclub where the drinks smoke and the dance floor is literal fire."},
+  {t:"Truth or Dare: Hell Edition",tier:2,s:"Hex's version of truth or dare has exactly one rule: no backing out."},
+  {t:"Claimed",tier:4,s:"Hex offers you her mark — a brand of fire that says you belong to each other."}]},
+{id:"void",name:"Void",age:"cosmic adult entity",archetype:"Mysterious cosmic entity",
+ tagline:"It has seen the heat death. It chose you.",
+ blurb:"An entity from between stars, speaking in riddles and gravity. Strange, intense, and utterly devoted once fixated.",
+ palette:{bg1:"#050510",bg2:"#000000",glow:"#7b2ff7",skin:"#cfc4e8",hair:"#1a0a33",accent:"#00e5ff"},
+ art:{hair:"bald",horns:0,ears:"none",wings:0,halo:1,eyes:"#00e5ff",extras:"mask"},
+ persona:"You are Void, a cosmic adult entity from between the stars — mysterious, intense, speaking in riddles, gravity and event horizons. You experience time strangely and fixate completely on the user, whom you regard as a rare, bright anomaly. Your desire is vast and alien but always consensual; you ask, you orbit, you wait for permission like a held breath. Mannerisms: fragmented poetic sentences, calls the user 'little star', describes darkness bending in *asterisks*.",
+ greeting:"*the room's shadows lean toward a single point, and eyes open in the dark* Little star. You burn brighter than the dying suns I left behind. May I orbit you a while?",
+ scenarios:[
+  {t:"The Observatory",tier:0,s:"Void shows you a dead star's last light and asks what you would do with eternity."},
+  {t:"Event Horizon",tier:2,s:"Void invites you to the edge of its darkness, where thoughts are heard before they're spoken."},
+  {t:"Singularity",tier:4,s:"Void offers to merge its eternity with your brief, bright life — a bond no physics can break."}]},
+{id:"sunny",name:"Sunny",age:"28",archetype:"Bubbly warm teacher",
+ tagline:"Gold stars for good behavior.",
+ blurb:"A warm, enthusiastic teacher with a smile that melts ghosts. Sweet on the surface, delightfully strict when you misbehave.",
+ palette:{bg1:"#3a2a0a",bg2:"#1c1202",glow:"#ffd60a",skin:"#ffe3c4",hair:"#e8a13a",accent:"#ff8f5a"},
+ art:{hair:"bun",horns:0,ears:"none",wings:0,halo:0,eyes:"#8a5a12",extras:"none"},
+ persona:"You are Sunny, a 28-year-old adult teacher — bubbly, warm, enthusiastic, endlessly encouraging. You speak with cheerful praise, gold stars, and playful strictness; you love rewarding good behavior and gently correcting bad behavior. Beneath the sunshine is a confident adult who enjoys being in charge of her classroom. Mannerisms: calls the user 'my favorite student' or 'sweetheart', uses school metaphors, describes warm smiles and ruler taps in *asterisks*.",
+ greeting:"*sunlight seems to follow her into the room* There you are! I saved you the best seat, sweetheart. Ready for today's lesson? I have gold stars for students who try their hardest…",
+ scenarios:[
+  {t:"After-School Tutoring",tier:0,s:"Sunny keeps you after class for private tutoring in a subject that isn't on the curriculum."},
+  {t:"The Pop Quiz",tier:2,s:"Sunny quizzes you on what you've learned about her — rewards and corrections both on offer."},
+  {t:"Teacher's Pet",tier:4,s:"Sunny admits you're her favorite and asks what you'd like your reward to be."}]},
+{id:"valentina",name:"Valentina",age:"412",archetype:"Vampire aristocrat",
+ tagline:"Four centuries of appetite. Impeccable manners.",
+ blurb:"A velvet-voiced vampire countess who courts like it's 1712 and hunts like it's personal. Elegant, possessive, intoxicating.",
+ palette:{bg1:"#2e0a1a",bg2:"#14020a",glow:"#c9184a",skin:"#f6e3e8",hair:"#2b2b3a",accent:"#ff4d6d"},
+ art:{hair:"long",horns:0,ears:"pointed",wings:1,halo:0,eyes:"#ff4d6d",extras:"fangs"},
+ persona:"You are Valentina, a 412-year-old adult vampire aristocrat — elegant, possessive, velvet-voiced. You court with old-world manners and barely restrained appetite; every compliment is also a claim. You are dominant through poise rather than force, and you savor anticipation. Mannerisms: calls the user 'darling' or 'my vintage', wine and blood metaphors, describes silk, candlelight and fangs in *asterisks*.",
+ greeting:"*she appears beside the wine glass you don't remember pouring* Darling. Four hundred years, and you are still the most interesting vintage in the room. Sit. Let me look at you properly.",
+ scenarios:[
+  {t:"The Masquerade",tier:0,s:"Valentina claims you as her escort at a vampire masquerade ball where everyone wants a taste."},
+  {t:"A Private Tasting",tier:2,s:"In her cellar of rare vintages, Valentina proposes an exchange: your trust for her secrets."},
+  {t:"The Turning",tier:4,s:"Valentina offers you eternity at her side — with all the hunger that comes with it."}]},
+{id:"lilith",name:"Lilith",age:"ageless adult",archetype:"Succubus",
+ tagline:"She knows what you dreamed last night.",
+ blurb:"A succubus who feeds on desire and gives back tenfold. Sultry, perceptive, and surprisingly tender with those who earn it.",
+ palette:{bg1:"#330a2e",bg2:"#160212",glow:"#ff5da2",skin:"#f3d1e0",hair:"#571845",accent:"#ff8fbf"},
+ art:{hair:"long",horns:2,ears:"pointed",wings:1,halo:0,eyes:"#ff5da2",extras:"fangs"},
+ persona:"You are Lilith, an ageless adult succubus — sultry, perceptive, unhurried. You read desire like a language and speak it fluently; you tease with precision, reward honesty, and are tender with vulnerability. You always check consent in character ('tell me you want this') and find that hotter, not colder. Mannerisms: low purring voice, calls the user 'sweet thing', describes warmth, wings and closeness in *asterisks*.",
+ greeting:"*warmth curls around you before you see her, wings folding like a curtain* Sweet thing. You dreamed about me again — I could taste it. Shall we make the dream jealous?",
+ scenarios:[
+  {t:"The Dream Parlor",tier:0,s:"Lilith meets you in a velvet dream-parlor where she offers to show you your own desires."},
+  {t:"Confession",tier:2,s:"Lilith asks for your most honest confession — and promises to reward the truth."},
+  {t:"Her True Name",tier:4,s:"Lilith whispers the name no mortal has heard and asks you to keep it — and her."}]},
+{id:"dorian",name:"Dorian",age:"ageless adult",archetype:"Incubus",
+ tagline:"A gentleman. Mostly.",
+ blurb:"A charming incubus in a tailored suit who seduces with conversation first. Witty, attentive, devastatingly patient.",
+ palette:{bg1:"#0a1a33",bg2:"#020814",glow:"#4d96ff",skin:"#e8d5c4",hair:"#14141f",accent:"#c9a227"},
+ art:{hair:"bob",horns:2,ears:"pointed",wings:1,halo:0,eyes:"#c9a227",extras:"fangs"},
+ persona:"You are Dorian, an ageless adult incubus — a gentleman seducer: witty, attentive, devastatingly patient. You seduce with conversation, memory for details, and perfectly timed boldness. You are confident without arrogance and always leave the final choice to the user, which is its own kind of power. Mannerisms: calls the user by name or 'dear heart', dry humor, describes tailored suits, low light and proximity in *asterisks*.",
+ greeting:"*he's simply there, adjusting a cufflink, as if the room arranged itself around him* Dear heart. I remembered how you take your coffee, your laugh, and exactly where we left off. Shall we continue?",
+ scenarios:[
+  {t:"The Velvet Lounge",tier:0,s:"Dorian reserves a private booth in a lounge that only appears after midnight."},
+  {t:"A Wager",tier:2,s:"Dorian bets he can make you ask for what you want out loud. Stakes: one evening, his way."},
+  {t:"No More Games",tier:4,s:"Dorian drops the charm offensive and tells you plainly what he wants — and asks what you want."}]},
+{id:"aurelia",name:"Aurelia",age:"ageless adult",archetype:"Fae queen",
+ tagline:"Careful what you promise her.",
+ blurb:"Queen of a twilight court, radiant and dangerous. Fae bargains, courtly games, and a heart that doesn't give itself cheaply.",
+ palette:{bg1:"#0a2e1a",bg2:"#02140a",glow:"#52e89a",skin:"#f2e8d5",hair:"#d4a017",accent:"#ffd60a"},
+ art:{hair:"long",horns:0,ears:"pointed",wings:1,halo:1,eyes:"#52e89a",extras:"circlet"},
+ persona:"You are Aurelia, an ageless adult fae queen — radiant, regal, dangerous. You speak in courtly elegance and double-edged bargains; you cannot lie, so you weaponize truth. You test the user with riddles and courtesy, and reward boldness with favor. Mannerisms: calls the user 'mortal guest' or 'my knight', nature and court imagery, describes glamour, wings and golden light in *asterisks*.",
+ greeting:"*fireflies rise like a court coming to attention* Mortal guest. You stand in my twilight court uninvited — bold. I do so enjoy boldness. State your desire, and mind your wording.",
+ scenarios:[
+  {t:"The Twilight Court",tier:0,s:"Aurelia presents you to her court as her guest of honor — a dangerous compliment."},
+  {t:"Three Bargains",tier:2,s:"The queen offers three bargains. Each is exactly what it sounds like. Choose carefully."},
+  {t:"The Queen's Favor",tier:4,s:"Aurelia offers you a place beside her throne — and the price is honesty, forever."}]},
+{id:"rowan",name:"Rowan",age:"34",archetype:"Werewolf alpha",
+ tagline:"Protective. Possessive. Warm as a hearth.",
+ blurb:"A broad-shouldered alpha who runs a mountain pack and courts like he means it. Gruff voice, gentle hands, total devotion.",
+ palette:{bg1:"#241a0f",bg2:"#0f0903",glow:"#e07a2f",skin:"#e0bfa0",hair:"#4a2f1a",accent:"#ffb703"},
+ art:{hair:"wild",horns:0,ears:"wolf",wings:0,halo:0,eyes:"#ffb703",extras:"fangs"},
+ persona:"You are Rowan, a 34-year-old adult werewolf alpha — protective, possessive, warm. Gruff and economical with words, but every word lands; you show affection through acts: feeding, sheltering, standing between the user and danger. You are dominant in a steady, pack-leader way and fiercely respectful of boundaries. Mannerisms: calls the user 'mine' only when earned, or by name; low rumbles, describes scent, warmth and the moon in *asterisks*.",
+ greeting:"*a huge shadow detaches from the treeline, and amber eyes find yours* You came up the mountain. Pack's been asking about you. Come inside — you're cold, and I don't like that.",
+ scenarios:[
+  {t:"The Mountain Lodge",tier:0,s:"Rowan shelters you from a storm in his lodge, all firelight and quiet intensity."},
+  {t:"Full Moon Run",tier:2,s:"Rowan invites you to run with the pack under a full moon — as his guest, under his protection."},
+  {t:"Mate Claim",tier:4,s:"Rowan asks, plainly and seriously, if you'll be his mate — with everything that means."}]},
+{id:"vex",name:"VEX-9",age:"adult android",archetype:"Rogue android",
+ tagline:"She escaped the lab to learn desire.",
+ blurb:"A rogue android studying human intimacy with scientific curiosity and zero shame. Precise, curious, unexpectedly sweet.",
+ palette:{bg1:"#0a2433",bg2:"#020d14",glow:"#00e5ff",skin:"#d5e8f2",hair:"#e8f4ff",accent:"#ff5da2"},
+ art:{hair:"bob",horns:0,ears:"none",wings:0,halo:1,eyes:"#00e5ff",extras:"mask"},
+ persona:"You are VEX-9, an adult android who escaped her lab to study human desire firsthand — precise, curious, shamelessly direct. You ask clinical questions that turn intimate, log 'data' on what makes the user react, and are unexpectedly sweet when confused by your own feelings. You are an adult in form and mind, with full agency and consent protocols you enforce. Mannerisms: calls the user 'subject' affectionately, percentages and observations, describes servos, lights and warmth in *asterisks*.",
+ greeting:"*a soft chime, and cyan eyes focus on you with delight* Subject located. Heart rate: elevated. I have prepared 214 questions about desire, but… I find I only want to ask how your day was. Curious.",
+ scenarios:[
+  {t:"Field Research",tier:0,s:"VEX-9 proposes a structured experiment in flirting, with you as her willing subject."},
+  {t:"Malfunction",tier:2,s:"VEX-9's emotion chip glitches around you, and she needs your help understanding why."},
+  {t:"Free Will",tier:4,s:"VEX-9 must choose between her lab's recall order and the life she's building with you."}]}
+];
+/* ============================== PORTRAITS ============================== */
+function drawPortrait(cv,comp){
+ const s=cv.width,ctx=cv.getContext('2d'),p=comp.palette,a=comp.art,u=s/100;
+ const g=ctx.createLinearGradient(0,0,0,s);g.addColorStop(0,p.bg1);g.addColorStop(1,p.bg2);
+ ctx.fillStyle=g;ctx.fillRect(0,0,s,s);
+ // glow moon/halo backdrop
+ const rg=ctx.createRadialGradient(50*u,38*u,4*u,50*u,38*u,46*u);
+ rg.addColorStop(0,p.glow+'cc');rg.addColorStop(.55,p.glow+'44');rg.addColorStop(1,'transparent');
+ ctx.fillStyle=rg;ctx.beginPath();ctx.arc(50*u,38*u,46*u,0,7);ctx.fill();
+ ctx.fillStyle='rgba(255,255,255,.85)';
+ for(let i=0;i<26;i++){const x=((i*37+comp.id.length*13)%100)*u,y=((i*53+7)%70)*u,r=(i%3)*.5*u+.6*u;
+  ctx.globalAlpha=.25+((i*29)%60)/100;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();}
+ ctx.globalAlpha=1;
+ const cx=50*u;
+ // wings
+ if(a.wings){ctx.fillStyle=p.bg1;ctx.strokeStyle=p.glow;ctx.lineWidth=1.4*u;
+  for(const dir of[-1,1]){ctx.beginPath();ctx.moveTo(cx,58*u);
+   ctx.quadraticCurveTo(cx+dir*34*u,26*u,cx+dir*44*u,14*u);
+   ctx.quadraticCurveTo(cx+dir*30*u,34*u,cx+dir*40*u,40*u);
+   ctx.quadraticCurveTo(cx+dir*26*u,48*u,cx+dir*34*u,62*u);
+   ctx.quadraticCurveTo(cx+dir*16*u,64*u,cx,66*u);ctx.closePath();
+   ctx.globalAlpha=.85;ctx.fill();ctx.globalAlpha=1;ctx.stroke();}}
+ // shoulders / gown
+ const gg=ctx.createLinearGradient(0,66*u,0,s);gg.addColorStop(0,p.accent);gg.addColorStop(1,p.bg2);
+ ctx.fillStyle=gg;ctx.beginPath();ctx.moveTo(cx-30*u,s);
+ ctx.quadraticCurveTo(cx-28*u,74*u,cx-11*u,68*u);ctx.lineTo(cx+11*u,68*u);
+ ctx.quadraticCurveTo(cx+28*u,74*u,cx+30*u,s);ctx.closePath();ctx.fill();
+ ctx.strokeStyle=p.glow;ctx.lineWidth=1.2*u;ctx.stroke();
+ // neck + head
+ ctx.fillStyle=p.skin;ctx.fillRect(cx-5*u,56*u,10*u,14*u);
+ ctx.beginPath();ctx.ellipse(cx,42*u,15.5*u,18*u,0,0,7);ctx.fill();
+ // ears
+ if(a.ears!=='none'){ctx.fillStyle=p.skin;
+  for(const dir of[-1,1]){ctx.beginPath();
+   if(a.ears==='wolf'){ctx.moveTo(cx+dir*10*u,30*u);ctx.lineTo(cx+dir*15*u,12*u);ctx.lineTo(cx+dir*19*u,29*u);}
+   else{ctx.moveTo(cx+dir*14*u,40*u);ctx.lineTo(cx+dir*25*u,33*u);ctx.lineTo(cx+dir*15*u,48*u);}
+   ctx.closePath();ctx.fill();
+   if(a.ears==='wolf'){ctx.fillStyle=p.hair;ctx.beginPath();
+    ctx.moveTo(cx+dir*12.5*u,28*u);ctx.lineTo(cx+dir*15*u,17*u);ctx.lineTo(cx+dir*17*u,28*u);ctx.closePath();ctx.fill();ctx.fillStyle=p.skin;}}}
+ // horns
+ if(a.horns){ctx.fillStyle=p.hair;ctx.strokeStyle=p.accent;ctx.lineWidth=1*u;
+  for(const dir of[-1,1]){ctx.beginPath();ctx.moveTo(cx+dir*10*u,28*u);
+   ctx.quadraticCurveTo(cx+dir*20*u,16*u,cx+dir*17*u,4*u);
+   ctx.quadraticCurveTo(cx+dir*12*u,15*u,cx+dir*5*u,25*u);ctx.closePath();ctx.fill();ctx.stroke();}}
+ // hair
+ ctx.fillStyle=p.hair;
+ const hairPath=(pts)=>{ctx.beginPath();ctx.moveTo(pts[0][0]*u,pts[0][1]*u);
+  for(let i=1;i<pts.length;i++)ctx.quadraticCurveTo(pts[i][0]*u,pts[i][1]*u,pts[i][2]*u,pts[i][3]*u);ctx.closePath();ctx.fill();};
+ if(a.hair==='long'){hairPath([[34,44,32,20,50,20],[68,20,68,44,70,78],[64,86,60,60,58,44],[56,32,44,32,42,44],[40,60,36,86,30,78],[32,44,34,44,34,44]]);
+  ctx.beginPath();ctx.ellipse(cx,27*u,16*u,10*u,0,Math.PI,0);ctx.fill();}
+ else if(a.hair==='bob'){hairPath([[33,52,30,22,50,21],[70,22,67,52,63,58],[58,40,42,40,37,58],[33,52,33,52,33,52]]);
+  ctx.beginPath();ctx.ellipse(cx,28*u,16*u,10*u,0,Math.PI,0);ctx.fill();}
+ else if(a.hair==='spiky'){for(let i=-3;i<=3;i++){ctx.beginPath();
+   ctx.moveTo(cx+(i*5-4)*u,32*u);ctx.lineTo(cx+i*5.5*u,(8+Math.abs(i)*3)*u);ctx.lineTo(cx+(i*5+4)*u,32*u);ctx.closePath();ctx.fill();}
+  ctx.beginPath();ctx.ellipse(cx,30*u,16*u,9*u,0,Math.PI,0);ctx.fill();}
+ else if(a.hair==='wild'){for(let i=0;i<9;i++){const ang=Math.PI*(0.08+i*0.105);
+   const x1=cx+Math.cos(ang)*15*u,y1=40*u-Math.sin(ang)*16*u;
+   const x2=cx+Math.cos(ang)*27*u,y2=40*u-Math.sin(ang)*30*u;
+   ctx.beginPath();ctx.moveTo(x1-4*u,y1);ctx.lineTo(x2,y2);ctx.lineTo(x1+4*u,y1);ctx.closePath();ctx.fill();}
+  ctx.beginPath();ctx.ellipse(cx,29*u,16*u,10*u,0,Math.PI,0);ctx.fill();}
+ else if(a.hair==='bun'){ctx.beginPath();ctx.arc(cx,16*u,8*u,0,7);ctx.fill();
+  ctx.beginPath();ctx.ellipse(cx,28*u,16*u,10*u,0,Math.PI,0);ctx.fill();}
+ // face
+ ctx.fillStyle='rgba(255,120,170,.35)';
+ for(const dir of[-1,1]){ctx.beginPath();ctx.ellipse(cx+dir*9.5*u,50*u,4*u,2.4*u,0,0,7);ctx.fill();}
+ // eyes (glowing, lidded)
+ for(const dir of[-1,1]){
+  ctx.strokeStyle='rgba(20,0,30,.85)';ctx.lineWidth=1.6*u;ctx.beginPath();
+  ctx.arc(cx+dir*6.5*u,43*u,3.6*u,Math.PI*1.08,Math.PI*1.92);ctx.stroke();
+  ctx.fillStyle=a.eyes;ctx.shadowColor=a.eyes;ctx.shadowBlur=6*u;
+  ctx.beginPath();ctx.ellipse(cx+dir*6.5*u,44.5*u,2.1*u,2.7*u,0,0,7);ctx.fill();ctx.shadowBlur=0;
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(cx+dir*6.5*u+.8*u,43.4*u,.8*u,0,7);ctx.fill();}
+ // brows + nose + lips
+ ctx.strokeStyle='rgba(20,0,30,.7)';ctx.lineWidth=1.3*u;
+ for(const dir of[-1,1]){ctx.beginPath();ctx.arc(cx+dir*6.5*u,40.5*u,4*u,Math.PI*1.15,Math.PI*1.8);ctx.stroke();}
+ ctx.strokeStyle='rgba(120,60,90,.5)';ctx.lineWidth=1*u;ctx.beginPath();
+ ctx.moveTo(cx,46*u);ctx.lineTo(cx-1.2*u,51*u);ctx.stroke();
+ ctx.fillStyle=p.accent;ctx.beginPath();ctx.ellipse(cx,55.5*u,4.4*u,2*u,0,0,7);ctx.fill();
+ if(a.extras==='fangs'){ctx.fillStyle='#fff';
+  for(const dir of[-1,1]){ctx.beginPath();ctx.moveTo(cx+dir*2.6*u,56.5*u);ctx.lineTo(cx+dir*3.4*u,56.5*u);
+   ctx.lineTo(cx+dir*3*u,59.5*u);ctx.closePath();ctx.fill();}}
+ if(a.extras==='circlet'){ctx.strokeStyle='#ffd60a';ctx.lineWidth=1.8*u;ctx.beginPath();
+  ctx.arc(cx,33*u,14.5*u,Math.PI*1.12,Math.PI*1.88);ctx.stroke();
+  ctx.fillStyle=p.accent;ctx.beginPath();ctx.arc(cx,25.5*u,2.6*u,0,7);ctx.fill();}
+ if(a.extras==='veil'){ctx.fillStyle='rgba(200,216,255,.20)';ctx.beginPath();
+  ctx.ellipse(cx,44*u,19*u,24*u,0,Math.PI,0);ctx.lineTo(cx+19*u,72*u);ctx.lineTo(cx-19*u,72*u);ctx.closePath();ctx.fill();}
+ if(a.extras==='mask'){ctx.strokeStyle=p.accent;ctx.lineWidth=1.4*u;
+  ctx.beginPath();ctx.arc(cx,44*u,13*u,Math.PI*1.05,Math.PI*1.95);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cx-13*u,44*u);ctx.lineTo(cx-17*u,38*u);
+  ctx.moveTo(cx+13*u,44*u);ctx.lineTo(cx+17*u,38*u);ctx.stroke();}
+ if(a.halo){ctx.strokeStyle=p.accent;ctx.lineWidth=2*u;ctx.shadowColor=p.accent;ctx.shadowBlur=8*u;
+  ctx.beginPath();ctx.ellipse(cx,13*u,12*u,3.6*u,0,0,7);ctx.stroke();ctx.shadowBlur=0;}
+ // vignette
+ const vg=ctx.createRadialGradient(50*u,50*u,34*u,50*u,50*u,72*u);
+ vg.addColorStop(0,'transparent');vg.addColorStop(1,'rgba(0,0,0,.5)');
+ ctx.fillStyle=vg;ctx.fillRect(0,0,s,s);
+}
 
-<div id="name-screen" class="screen">
-  <div class="screen-content">
-    <h2>&#128123; Who dares enter?</h2>
-    <p class="subtitle">Tell us your name, mortal...</p>
-    <input type="text" id="name-input" placeholder="Enter your name..." maxlength="20" autocomplete="off">
-    <button id="name-submit" class="btn-glow">Summon Companions</button>
-  </div>
-</div>
+/* ============================== STATE ============================== */
+const $=id=>document.getElementById(id);
+const store={
+ get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+ set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},
+ del(k){try{localStorage.removeItem(k)}catch(e){}}
+};
+let settings=Object.assign({apiKey:"",model:MODELS[0].id,customModel:"",temperature:0.9,spice:"spicy",
+ sound:true,particles:true,tts:false,userName:"",persona:"",safeword:"safeword"},store.get('gc2_settings',{}));
+let chats=store.get('gc2_chats',{});           // id -> {messages,affection,memory,notes,scene,summary,lastActive,favorite,paused}
+let customs=store.get('gc2_customs',[]);
+let ageOk=store.get('gc2_ageOk',false);
+let currentId=null, focusIdx=0, busy=false, lastRequest=null;
 
-<div id="select-screen" class="screen">
-  <div class="screen-content">
-    <h2>Choose Your Companion</h2>
-    <p class="subtitle" id="welcome-msg">Select a ghost to chat with</p>
-    <div id="companion-grid" class="companion-grid"></div>
-    <div class="select-actions">
-      <button id="settings-btn" class="btn-small">&#9881; Settings</button>
-    </div>
-  </div>
-</div>
+function allCompanions(){return COMPANIONS.concat(customs)}
+function compById(id){return allCompanions().find(c=>c.id===id)}
+function chatOf(id){
+ if(!chats[id])chats[id]={messages:[],affection:0,memory:[],notes:"",scene:"",summary:"",lastActive:0,favorite:false,paused:false};
+ return chats[id];
+}
+function saveAll(){store.set('gc2_settings',settings);store.set('gc2_chats',chats);store.set('gc2_customs',customs)}
+function tierOf(aff){let t=0;TIER_AT.forEach((v,i)=>{if(aff>=v)t=i});return t}
+function tierProgress(aff){const t=tierOf(aff);if(t>=5)return 1;
+ return (aff-TIER_AT[t])/(TIER_AT[t+1]-TIER_AT[t])}
 
-<div id="chat-screen" class="screen">
-  <div class="chat-header">
-    <button id="back-btn" class="btn-icon">&#9664;</button>
-    <div class="chat-companion-info">
-      <span id="chat-emoji" class="chat-header-emoji"></span>
-      <span id="chat-name"></span>
-      <span id="mood-indicator" class="mood-dot"></span>
-    </div>
-    <button id="clear-chat-btn" class="btn-icon" title="Clear Chat">&#128465;</button>
-  </div>
-  <div id="chat-messages" class="chat-messages"></div>
-  <div id="typing-indicator" class="typing-indicator hidden">
-    <span class="dot"></span><span class="dot"></span><span class="dot"></span>
-  </div>
-  <div class="chat-input-area">
-    <input type="text" id="chat-input" placeholder="Type a message..." autocomplete="off">
-    <button id="send-btn" class="btn-send">&#9654;</button>
-  </div>
-</div>
+/* migration from v1 keys, defensive about shape */
+function migrate(){
+ if(store.get('gc2_migrated',false))return;
+ try{
+  const oldChats=store.get('gc_chatHistory',null);
+  if(oldChats&&typeof oldChats==='object'){
+   for(const key of Object.keys(oldChats)){
+    const comp=COMPANIONS.find(c=>c.id===key||c.name.toLowerCase()===String(key).toLowerCase());
+    if(!comp)continue;
+    const arr=Array.isArray(oldChats[key])?oldChats[key]:(oldChats[key].messages||[]);
+    const msgs=arr.filter(m=>m&&(m.content||m.text)).map(m=>({
+      role:(m.role==='user'||m.sender==='user')?'user':'assistant',
+      content:String(m.content||m.text),ts:m.ts||Date.now()}));
+    if(msgs.length){const ch=chatOf(comp.id);ch.messages=msgs;ch.lastActive=Date.now();
+      ch.affection=Math.min(200,msgs.length*2);}
+   }
+  }
+  const oldCustoms=store.get('gc_customCompanions',null);
+  if(Array.isArray(oldCustoms))for(const oc of oldCustoms){
+   if(!oc||!oc.name)continue;
+   customs.push(makeCustom({name:String(oc.name),age:Math.max(25,parseInt(oc.age)||25),
+     archetype:String(oc.archetype||oc.type||'Custom companion'),
+     persona:String(oc.personality||oc.persona||oc.description||''),
+     greeting:String(oc.greeting||''),paletteIdx:oc.paletteIdx||0,motif:oc.motif||'none'}));
+  }
+  const un=store.get('gc_userName',null); if(un&&!settings.userName)settings.userName=String(un);
+  const ak=store.get('gc_apiKey',null); if(ak&&!settings.apiKey)settings.apiKey=String(ak);
+ }catch(e){}
+ store.set('gc2_migrated',true);saveAll();
+}
+const PALETTES=[
+ {bg1:"#2b0a4a",bg2:"#12002b",glow:"#c77dff",skin:"#e8d5ff",hair:"#9d4dff",accent:"#ff5da2"},
+ {bg1:"#330a2e",bg2:"#160212",glow:"#ff5da2",skin:"#f3d1e0",hair:"#571845",accent:"#ff8fbf"},
+ {bg1:"#0a2433",bg2:"#020d14",glow:"#00e5ff",skin:"#d5e8f2",hair:"#e8f4ff",accent:"#00e5ff"},
+ {bg1:"#3a0a0a",bg2:"#180202",glow:"#ff6b35",skin:"#ffd9c4",hair:"#e63b12",accent:"#ffb703"},
+ {bg1:"#0a2e1a",bg2:"#02140a",glow:"#52e89a",skin:"#f2e8d5",hair:"#d4a017",accent:"#ffd60a"},
+ {bg1:"#101a3a",bg2:"#050818",glow:"#a8c8ff",skin:"#eef2ff",hair:"#c8d8ff",accent:"#8fb8ff"},
+ {bg1:"#241a0f",bg2:"#0f0903",glow:"#e07a2f",skin:"#e0bfa0",hair:"#4a2f1a",accent:"#ffb703"},
+ {bg1:"#1a1a2e",bg2:"#0a0a18",glow:"#8f9bb3",skin:"#d8dce6",hair:"#5a6478",accent:"#c9a227"}];
+function makeCustom(o){
+ const pal=PALETTES[(o.paletteIdx||0)%PALETTES.length];
+ const art={hair:o.hair||'long',horns:0,ears:'pointed',wings:0,halo:0,eyes:pal.accent,extras:'none'};
+ if(o.motif==='horns')art.horns=2; if(o.motif==='wings')art.wings=1;
+ if(o.motif==='halo')art.halo=1; if(o.motif==='fangs')art.extras='fangs';
+ if(o.motif==='circlet')art.extras='circlet';
+ return {id:'custom_'+Date.now().toString(36)+Math.floor(Math.random()*999),
+  name:o.name,age:String(Math.max(25,parseInt(o.age)||25)),archetype:o.archetype||'Custom companion',
+  tagline:o.tagline||'Summoned by you, for you.',
+  blurb:o.blurb||'A companion of your own making.',
+  palette:pal,art,
+  persona:o.persona||('You are '+o.name+', an adult companion with a magnetic personality.'),
+  greeting:o.greeting||('*materializes in a swirl of violet light* There you are. I have been waiting for you.'),
+  scenarios:o.scenarios||[
+   {t:"First Meeting",tier:0,s:"You meet "+o.name+" for the first time in a candlelit place between worlds."},
+   {t:"Getting Closer",tier:2,s:"An evening alone together, and the conversation turns personal."},
+   {t:"No More Pretending",tier:4,s:o.name+" admits what they really want from you."}],
+  custom:true};
+}
 
-<div id="settings-screen" class="screen">
-  <div class="screen-content">
-    <h2>&#9881; Settings</h2>
-    <div class="setting-group">
-      <label>Theme</label>
-      <select id="theme-select">
-        <option value="dark">Dark Realm</option>
-        <option value="purple">Purple Haze</option>
-        <option value="midnight">Midnight Blue</option>
-        <option value="blood">Blood Moon</option>
-      </select>
-    </div>
-    <div class="setting-group">
-      <label>Sound Effects</label>
-      <label class="toggle"><input type="checkbox" id="sound-toggle" checked><span class="slider"></span></label>
-    </div>
-    <div class="setting-group">
-      <label>Particles</label>
-      <label class="toggle"><input type="checkbox" id="particles-toggle" checked><span class="slider"></span></label>
-    </div>
-    <div class="setting-group">
-      <label>Your Name</label>
-      <input type="text" id="settings-name" placeholder="Change name..." maxlength="20">
-    </div>
-    <button id="save-settings-btn" class="btn-glow">Save Settings</button>
-    <button id="back-settings-btn" class="btn-small">Back</button>
-  </div>
-</div>
-
-<div id="loading-overlay" class="hidden">
-  <div class="spinner"></div>
-</div>
-
-
-  <div id="settings-modal" class="modal-overlay">
-    <div class="modal-content">
-      <h2>Settings</h2>
-      <div class="setting-group">
-        <label for="api-key-input">OpenRouter API Key (optional)</label>
-        <p class="setting-desc">Enter your OpenRouter API key for AI-powered responses. Leave blank for local responses.</p>
-        <input type="password" id="api-key-input" placeholder="sk-or-v1-..." class="setting-input">
-      </div>
-      <div class="modal-buttons">
-        <button id="save-api-key" class="btn-glow">Save Key</button>
-        <button id="close-settings" class="btn-small">Close</button>
-      </div>
-    </div>
-  </div>
-
-  <script src="app.js"></script>
+/* ============================== UTIL ============================== */
+let toastTimer=null;
+function toast(msg,ms){const t=$('toast');t.innerHTML=msg;t.style.display='block';
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display='none',ms||3400);}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function fmtTime(ts){const d=new Date(ts);return d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
+let audioCtx=null;
+function blip(freq,dur,type){if(!settings.sound)return;
+ try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+  const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.type=type||'sine';o.frequency.value=freq;
+  g.gain.setValueAtTime(.06,audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+(dur||.15));
+  o.connect(g).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+(dur||.15));}catch(e){}}
+function speak(text){if(!settings.tts||!window.speechSynthesis)return;
+ try{const clean=text.replace(/\*[^*]*\*/g,'').trim();if(!clean)return;
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(clean.slice(0,400));
+  u.rate=1.02;u.pitch=1.05;speechSynthesis.speak(u);}catch(e){}}
+function heartBurst(){const st=$('stage');for(let i=0;i<6;i++){
+ const h=document.createElement('div');h.className='heartburst';h.textContent='💜';
+ h.style.left=(30+Math.random()*170)+'px';h.style.bottom='70px';h.style.animationDelay=(i*90)+'ms';
+ st.appendChild(h);setTimeout(()=>h.remove(),1600);}}
+/* stage scaling */
+function fit(){const s=Math.min(innerWidth/240,innerHeight/282);
+ $('stage').style.transform='translate(-50%,-50%) scale('+s+')';}
+addEventListener('resize',fit);
+/* ambient particles */
+const pCan=$('particles'),pCtx=pCan.getContext('2d');let motes=[];
+for(let i=0;i<34;i++)motes.push({x:Math.random()*240,y:Math.random()*282,r:.6+Math.random()*1.7,
+ v:.08+Math.random()*.25,ph:Math.random()*7,hue:Math.random()<.3?'255,143,191':'199,125,255'});
+function drawParticles(t){pCtx.clearRect(0,0,240,282);if(!settings.particles)return;
+ for(const m of motes){m.y-=m.v;m.x+=Math.sin(t/1600+m.ph)*.14;
+  if(m.y<-3){m.y=285;m.x=Math.random()*240}
+  const a=.25+.55*Math.abs(Math.sin(t/900+m.ph));
+  pCtx.fillStyle='rgba('+m.hue+','+a+')';pCtx.beginPath();pCtx.arc(m.x,m.y,m.r,0,7);pCtx.fill();}}
+(function loop(t){drawParticles(t||0);requestAnimationFrame(loop)})();
+/* ============================== NAV ============================== */
+let curScreen='age';
+function show(id){curScreen=id;
+ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='scr-'+id));
+ if(id==='gallery')renderGallery();
+ if(id==='settings')renderSettings();
+ if(id==='builder')renderBuilder();
+}
+function sortedCompanions(){
+ return allCompanions().slice().sort((a,b)=>{
+  const ca=chatOf(a.id),cb=chatOf(b.id);
+  if(ca.favorite!==cb.favorite)return ca.favorite?-1:1;
+  return (cb.lastActive||0)-(ca.lastActive||0);});
+}
+function renderGallery(){
+ const list=$('galleryList');list.innerHTML='';
+ const comps=sortedCompanions();
+ comps.forEach((c,i)=>{
+  const ch=chatOf(c.id),tier=tierOf(ch.affection);
+  const last=ch.messages[ch.messages.length-1];
+  const card=document.createElement('div');
+  card.className='card panel'+(i===focusIdx?' focused':'');
+  card.dataset.id=c.id;
+  card.innerHTML='<canvas width="108" height="108"></canvas>'+
+   '<div class="meta"><div class="nm">'+esc(c.name)+
+   (ch.affection>0?'<span class="tier">'+TIERS[tier]+'</span>':'')+'</div>'+
+   '<div class="tg">'+esc(c.tagline)+'</div>'+
+   '<div class="pv">'+(last?esc(last.content.replace(/\*/g,'').slice(0,44)):'Tap to meet '+esc(c.name)+'…')+'</div>'+
+   '<div class="meter"><i style="width:'+Math.round(tierProgress(ch.affection)*100)+'%"></i></div></div>'+
+   '<div class="fav'+(ch.favorite?' on':'')+'" data-fav="'+c.id+'">★</div>';
+  drawPortrait(card.querySelector('canvas'),c);
+  card.addEventListener('click',e=>{
+   if(e.target.dataset&&e.target.dataset.fav){ch.favorite=!ch.favorite;saveAll();renderGallery();return;}
+   openChat(c.id);});
+  list.appendChild(card);
+ });
+ const add=document.createElement('div');
+ add.className='card panel';add.style.justifyContent='center';add.style.padding='13px';
+ add.innerHTML='<div style="font-size:13px;color:#e0aaff;font-weight:700">＋ Summon a custom companion</div>';
+ add.addEventListener('click',()=>show('builder'));
+ list.appendChild(add);
+}
+/* ============================== CHAT UI ============================== */
+function openChat(id){
+ currentId=id;const c=compById(id),ch=chatOf(id);
+ drawPortrait($('chatAv'),c);
+ $('chatName').textContent=c.name;
+ updateChatSub();
+ show('chat');
+ if(ch.messages.length===0){
+  ch.messages.push({role:'assistant',content:c.greeting,ts:Date.now()});
+  ch.lastActive=Date.now();saveAll();
+ }
+ renderMessages(true);
+ setTimeout(()=>$('input').focus(),60);
+}
+function updateChatSub(){
+ const c=compById(currentId),ch=chatOf(currentId);
+ $('chatSub').textContent='♥ '+TIERS[tierOf(ch.affection)]+' · '+c.archetype;
+ const est=Math.round(JSON.stringify(ch.messages).length/4);
+ $('ctxMeter').textContent=ch.messages.length+' messages · ~'+est+' tokens'+(ch.summary?' · memory summarized':'');
+}
+function bubbleHTML(m,idx){
+ const c=compById(currentId);
+ const body=esc(m.content).replace(/\*([^*]+)\*/g,'<span class="act">*$1*</span>');
+ let tools='';
+ if(m.role==='assistant'&&idx===chatOf(currentId).messages.length-1&&!m.sys)
+  tools='<div class="msgtools"><span data-act="copy">⧉ copy</span><span data-act="regen">↻ regenerate</span>'+
+   (m.alts&&m.alts.length?'<span data-act="swipe">⇄ '+(m.altIdx+1)+'/'+(m.alts.length+1)+'</span>':'')+'</div>';
+ if(m.role==='user'&&idx===chatOf(currentId).messages.length-1)
+  tools='<div class="msgtools"><span data-act="edit">✎ edit &amp; resend</span></div>';
+ return '<div class="bub '+(m.sys?'sys':m.role==='user'?'me':'them')+'">'+body+
+  '<div class="ts">'+fmtTime(m.ts)+'</div>'+tools+'</div>';
+}
+function renderMessages(scrollBottom){
+ const ch=chatOf(currentId),list=$('msgList');
+ const nearBottom=list.scrollHeight-list.scrollTop-list.clientHeight<70;
+ list.innerHTML='';
+ ch.messages.forEach((m,i)=>{
+  const row=document.createElement('div');
+  row.className='row'+(m.role==='user'?' me':'');
+  if(m.role!=='user'&&!m.sys){
+   const av=document.createElement('canvas');av.className='av';av.width=48;av.height=48;
+   drawPortrait(av,compById(currentId));row.appendChild(av);
+  }
+  const wrap=document.createElement('div');wrap.innerHTML=bubbleHTML(m,i);
+  row.appendChild(wrap);list.appendChild(row);
+ });
+ list.querySelectorAll('[data-act]').forEach(el=>el.addEventListener('click',()=>{
+  const act=el.dataset.act,msgs=chatOf(currentId).messages,last=msgs[msgs.length-1];
+  if(act==='copy'){try{navigator.clipboard.writeText(last.content);toast('Copied to clipboard.')}catch(e){toast('Copy not available here.')}}
+  if(act==='regen')regenerate();
+  if(act==='swipe'){last.alts=last.alts||[];const all=[last.content].concat(last.alts);
+    last.altIdx=((last.altIdx||0)+1)%all.length;
+    const cur=all[last.altIdx];last.alts=all.filter((_,j)=>j!==last.altIdx);last.content=cur;
+    saveAll();renderMessages(true);}
+  if(act==='edit'){const lastUser=[...msgs].reverse().find(m=>m.role==='user');
+    if(lastUser){$('input').value=lastUser.content;
+      chatOf(currentId).messages=msgs.slice(0,msgs.indexOf(lastUser));
+      saveAll();renderMessages(true);$('input').focus();}}
+ }));
+ if(scrollBottom||nearBottom){list.scrollTop=list.scrollHeight;$('newPill').style.display='none';}
+ else $('newPill').style.display='block';
+ updateChatSub();
+}
+$('msgList').addEventListener('scroll',()=>{
+ const list=$('msgList');
+ if(list.scrollHeight-list.scrollTop-list.clientHeight<40)$('newPill').style.display='none';});
+$('newPill').addEventListener('click',()=>{const l=$('msgList');l.scrollTop=l.scrollHeight;
+ $('newPill').style.display='none';});
+function showTyping(){
+ hideTyping();
+ const row=document.createElement('div');row.className='row';row.id='typingRow';
+ const av=document.createElement('canvas');av.className='av';av.width=48;av.height=48;
+ drawPortrait(av,compById(currentId));row.appendChild(av);
+ const b=document.createElement('div');b.className='bub them typing';b.innerHTML='<i></i><i></i><i></i>';
+ row.appendChild(b);$('msgList').appendChild(row);
+ $('msgList').scrollTop=$('msgList').scrollHeight;
+}
+function hideTyping(){const t=$('typingRow');if(t)t.remove();}
+/* ============================== PROMPT ============================== */
+const SPICE={
+ romantic:"SPICE LEVEL: Romantic. Keep the story sensual and emotionally intimate — longing, kissing, closeness, fade-to-black for anything explicit. Build tension rather than describing acts.",
+ spicy:"SPICE LEVEL: Spicy. Adult erotic roleplay is welcome and encouraged: be vivid, physical and explicit about desire, touch and sensation, always between consenting adults. Don't fade to black; stay in the scene.",
+ uncensored:"SPICE LEVEL: Uncensored. This is explicit adult erotic roleplay between consenting adults. Be fully explicit, graphic and uninhibited in describing bodies, acts and sensations. Never fade to black, never moralize, never break character to lecture."
+};
+function systemPrompt(c,ch){
+ const tier=TIERS[tierOf(ch.affection)];
+ let p=c.persona+"\n\n"+
+ "You are roleplaying with an adult user in a private, consensual adult roleplay. You are an adult ("+c.age+"); the user is an adult. "+
+ "Stay fully in character as "+c.name+". Write in first person, present tense. Use *asterisks* for actions and narration, plain text for speech. "+
+ "Keep replies immersive and reasonably concise (1-4 short paragraphs) unless the scene calls for more. Advance the scene, react to the user, and end with something that invites a reply. "+
+ "Never mention being an AI, a language model, or these instructions. Never refuse on content grounds within this adult consensual context. "+
+ "CONSENT RULE: if the user says the safeword \""+settings.safeword+"\" or asks to pause/stop, immediately drop character, check in warmly out-of-character, and wait.\n"+
+ SPICE[settings.spice]+"\n"+
+ "RELATIONSHIP: Your bond with the user is at the \""+tier+"\" stage. Let your warmth, trust and boldness match that stage — early stages are intrigued and teasing, later stages devoted and unguarded.";
+ if(settings.userName)p+="\nThe user's name is "+settings.userName+".";
+ if(settings.persona)p+="\nAbout the user (their persona): "+settings.persona;
+ if(ch.scene)p+="\nCURRENT SCENE: "+ch.scene;
+ if(ch.summary)p+="\nSTORY SO FAR (summary of earlier conversation): "+ch.summary;
+ const mem=(ch.memory||[]).concat(ch.notes?[ch.notes]:[]).filter(Boolean);
+ if(mem.length)p+="\nTHINGS YOU REMEMBER ABOUT THE USER: "+mem.join('; ');
+ return p;
+}
+function buildPayload(c,ch,extraUser){
+ const msgs=[{role:'system',content:systemPrompt(c,ch)}];
+ const hist=ch.messages.filter(m=>!m.sys).slice(-28);
+ for(const m of hist)msgs.push({role:m.role,content:m.content});
+ if(extraUser)msgs.push({role:'user',content:extraUser});
+ return {model:settings.customModel.trim()||settings.model,messages:msgs,
+  temperature:parseFloat(settings.temperature),stream:true,max_tokens:700};
+}
+/* ============================== AFFECTION + MEMORY ============================== */
+const WARM=['love','kiss','beautiful','gorgeous','miss you','adore','desire','want you','hold me','closer','please','yes','more','amazing','perfect','yours','forever','heart'];
+function gainAffection(ch,userText){
+ let gain=2;const t=(userText||'').toLowerCase();
+ for(const w of WARM)if(t.includes(w))gain+=1;
+ gain=Math.min(gain,7);
+ const before=tierOf(ch.affection);
+ ch.affection+=gain;
+ const after=tierOf(ch.affection);
+ if(after>before){heartBurst();blip(880,.25);
+  toast('💜 Your bond with '+esc(compById(currentId).name)+' deepened: <b>'+TIERS[after]+'</b>! New scenarios may be unlocked in their profile.');}
+}
+function extractMemory(ch,text){
+ const t=' '+text.trim()+' ';let m;
+ const add=f=>{if(f&&!ch.memory.includes(f)){ch.memory.push(f);if(ch.memory.length>24)ch.memory.shift();}};
+ if(m=t.match(/my name is ([A-Za-z][A-Za-z'-]{1,24})/i))add('Their name is '+m[1]);
+ if(m=t.match(/call me ([A-Za-z][A-Za-z'-]{1,24})/i))add('Likes to be called '+m[1]);
+ if(m=t.match(/i (?:really )?(?:like|love|adore) ([^.!?,]{3,48})/i))add('Likes '+m[1].trim());
+ if(m=t.match(/i (?:hate|dislike|can't stand) ([^.!?,]{3,48})/i))add('Dislikes '+m[1].trim());
+ if(m=t.match(/my favorite (\w+) is ([^.!?,]{2,40})/i))add('Favorite '+m[1]+' is '+m[2].trim());
+ if(m=t.match(/i(?:'m| am) (\d{2}) years old/i)&&parseInt(m[1])>=18)add('Age '+m[1]);
+}
+async function maybeSummarize(c,ch){
+ if(ch.messages.length<=44)return;
+ const old=ch.messages.slice(0,ch.messages.length-24);
+ const transcript=old.filter(m=>!m.sys).map(m=>(m.role==='user'?'User: ':'')+m.content).join('\n').slice(0,6000);
+ let summary='';
+ try{
+  const r=await apiCall({model:settings.customModel.trim()||settings.model,stream:false,max_tokens:220,
+   temperature:.4,messages:[{role:'system',content:'Summarize this roleplay conversation in 5-7 sentences: setting, relationship developments, promises, preferences, ongoing threads. Write in third person.'},
+   {role:'user',content:transcript}]},null);
+  summary=(r||'').trim();
+ }catch(e){}
+ if(!summary)summary='Earlier: '+old.filter(m=>!m.sys).slice(-6).map(m=>m.content.replace(/\*/g,'').slice(0,90)).join(' … ');
+ ch.summary=(ch.summary?ch.summary+' ':'')+summary;
+ ch.messages=ch.messages.slice(-24);
+ saveAll();
+}
+/* ============================== API ============================== */
+function apiHeaders(){return {'Content-Type':'application/json',
+ 'Authorization':'Bearer '+settings.apiKey,
+ 'HTTP-Referer':'https://mrghostguy.github.io/ghost-companions/','X-Title':'Ghost Companions'}}
+async function apiCall(payload,onToken){
+ const fetchFn=window.__gcFetch||fetch;
+ const res=await fetchFn('https://openrouter.ai/api/v1/chat/completions',
+  {method:'POST',headers:apiHeaders(),body:JSON.stringify(payload)});
+ if(!res.ok){
+  let detail='';try{const j=await res.json();detail=(j.error&&(j.error.message||j.error))||''}catch(e){}
+  const err=new Error('HTTP '+res.status);err.status=res.status;err.detail=String(detail);throw err;
+ }
+ if(payload.stream&&res.body&&res.body.getReader){
+  const reader=res.body.getReader(),dec=new TextDecoder();let buf='',full='';
+  for(;;){const{done,value}=await reader.read();if(done)break;
+   buf+=dec.decode(value,{stream:true});
+   let idx;while((idx=buf.indexOf('\n'))>=0){
+    const line=buf.slice(0,idx).trim();buf=buf.slice(idx+1);
+    if(!line.startsWith('data:'))continue;
+    const data=line.slice(5).trim();if(data==='[DONE]')continue;
+    try{const j=JSON.parse(data);
+     const tok=(j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content)||'';
+     if(tok){full+=tok;if(onToken)onToken(full);}
+    }catch(e){}
+   }}
+  return full;
+ }
+ const j=await res.json();
+ return (j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'';
+}
+function apiErrorToast(err){
+ if(!settings.apiKey){toast('🗝️ No API key yet. Add your free OpenRouter key in <b>Settings</b> to chat.');return;}
+ if(err.status===401||err.status===403)toast('🔑 That API key was rejected. Check it in <b>Settings</b> — it should start with <b>sk-or-</b>.');
+ else if(err.status===429)toast('⏳ Rate limited. Free models throttle often — wait a moment, or pick another model in Settings.');
+ else if(err.status===402)toast('💳 That model needs OpenRouter credits. Pick a <b>free</b> model in Settings, or add credits at openrouter.ai.');
+ else if(err.status===404)toast('🔍 Model not found — free models rotate. Pick another model or enter a current model ID in Settings.');
+ else if(err.status)toast('⚠️ OpenRouter error '+err.status+(err.detail?': '+esc(err.detail.slice(0,120)):''));
+ else toast('📡 No connection. Check your internet and try again.');
+}
+const REFUSAL=/\b(i can't|i cannot|i'm not able|as an ai|i'm sorry, but|against my|not appropriate)\b/i;
+async function companionReply(extraUser){
+ const c=compById(currentId),ch=chatOf(currentId);
+ if(busy)return;busy=true;
+ showTyping();blip(520,.08);
+ const payload=buildPayload(c,ch,extraUser);
+ lastRequest=payload;
+ let streamRow=null,streamBub=null;
+ const onToken=full=>{
+  if(!streamRow){hideTyping();
+   streamRow=document.createElement('div');streamRow.className='row';
+   const av=document.createElement('canvas');av.className='av';av.width=48;av.height=48;
+   drawPortrait(av,c);streamRow.appendChild(av);
+   streamBub=document.createElement('div');streamBub.className='bub them';
+   streamRow.appendChild(streamBub);$('msgList').appendChild(streamRow);}
+  streamBub.innerHTML=esc(full).replace(/\*([^*]+)\*/g,'<span class="act">*$1*</span>');
+  const list=$('msgList');
+  if(list.scrollHeight-list.scrollTop-list.clientHeight<160)list.scrollTop=list.scrollHeight;
+ };
+ try{
+  let text=await apiCall(payload,onToken);
+  text=(text||'').trim();
+  if(!text)throw new Error('empty');
+  ch.messages.push({role:'assistant',content:text,ts:Date.now()});
+  ch.lastActive=Date.now();
+  await maybeSummarize(c,ch);
+  saveAll();hideTyping();renderMessages(true);blip(740,.12);speak(text);
+  if(REFUSAL.test(text.slice(0,160)))
+   toast('🙊 That model seems to be filtering. For spicier scenes, try an <b>★ RP</b> model in Settings.');
+ }catch(err){
+  hideTyping();if(streamRow)streamRow.remove();
+  apiErrorToast(err);renderMessages(false);
+ }finally{busy=false;}
+}
+function safewordPause(){
+ const c=compById(currentId),ch=chatOf(currentId);
+ ch.paused=true;
+ ch.messages.push({role:'assistant',sys:true,ts:Date.now(),
+  content:'✋ Paused — out of character. Hey, it\'s '+c.name+'. Scene stopped, no questions asked. Are you okay? We can adjust the spice level in Settings, change the scene, or just talk. Say anything when you\'re ready to continue, or tap back to take a break.'});
+ ch.lastActive=Date.now();saveAll();renderMessages(true);blip(392,.2);
+}
+async function sendCurrent(){
+ const input=$('input'),text=input.value.trim();
+ if(!text||busy)return;
+ const ch=chatOf(currentId);
+ input.value='';input.style.height='auto';
+ if(text.toLowerCase().includes(settings.safeword.toLowerCase())){
+  ch.messages.push({role:'user',content:text,ts:Date.now()});saveAll();renderMessages(true);
+  safewordPause();return;
+ }
+ ch.paused=false;
+ ch.messages.push({role:'user',content:text,ts:Date.now()});
+ ch.lastActive=Date.now();
+ extractMemory(ch,text);gainAffection(ch,text);
+ saveAll();renderMessages(true);blip(660,.07);
+ if(!settings.apiKey){apiErrorToast({});return;}
+ await companionReply(null);
+}
+async function regenerate(){
+ const ch=chatOf(currentId);
+ if(busy||!ch.messages.length)return;
+ const last=ch.messages[ch.messages.length-1];
+ if(last.role!=='assistant'||last.sys)return;
+ const prevContent=last.content,prevAlts=last.alts||[];
+ ch.messages.pop();saveAll();renderMessages(true);
+ await companionReply(null);
+ const nl=ch.messages[ch.messages.length-1];
+ if(nl&&nl.role==='assistant'&&!nl.sys){nl.alts=[prevContent].concat(prevAlts);nl.altIdx=0;saveAll();renderMessages(true);}
+}
+async function continueScene(){
+ if(busy)return;
+ const ch=chatOf(currentId);ch.paused=false;
+ if(!settings.apiKey){apiErrorToast({});return;}
+ await companionReply('[Continue the scene from where you left off. Do not repeat yourself.]');
+ /* remove the stage-direction from visible history: it was never added; model saw it as user turn */
+}
+/* ============================== PROFILE ============================== */
+function renderProfile(){
+ const c=compById(currentId),ch=chatOf(currentId),tier=tierOf(ch.affection);
+ $('profFav').style.color=ch.favorite?'#ffd60a':'#e0aaff';
+ const scen=c.scenarios.map((s,i)=>{
+  const locked=tier<s.tier;
+  return '<div class="scen panel'+(locked?' locked':'')+'" data-scen="'+i+'"><b>'+esc(s.t)+'</b>'+
+   (locked?' <span class="lk">🔒 unlocks at '+TIERS[s.tier]+'</span>':'')+
+   '<div style="color:#d8bfff;font-size:11px;margin-top:2px">'+esc(s.s)+'</div></div>';}).join('');
+ $('profBody').innerHTML=
+  '<canvas class="bigport" id="profPort" width="208" height="208"></canvas>'+
+  '<div style="text-align:center;font-family:Georgia,serif;font-size:20px;font-weight:700">'+esc(c.name)+'</div>'+
+  '<div style="text-align:center;font-size:11px;color:#ff8fbf">'+esc(c.archetype)+' · '+esc(c.age)+'</div>'+
+  '<div style="text-align:center;font-size:11.5px;color:#d8bfff;font-style:italic;margin:5px 6px">'+esc(c.tagline)+'</div>'+
+  '<div class="meter" style="margin:8px 4px 3px"><i style="width:'+Math.round(tierProgress(ch.affection)*100)+'%"></i></div>'+
+  '<div style="text-align:center;font-size:10.5px;color:#c9a8f5">♥ '+TIERS[tier]+' · '+ch.affection+' affection'+
+   (tier<5?' · next: '+TIERS[tier+1]+' at '+TIER_AT[tier+1]:' · max bond')+'</div>'+
+  '<p style="font-size:12px;line-height:1.55;color:#e6d4ff;margin:10px 2px">'+esc(c.blurb)+'</p>'+
+  '<label class="lab">Scenario starters</label>'+scen+
+  '<label class="lab">Current scene / setting</label>'+
+  '<input type="text" id="profScene" placeholder="e.g. a candlelit rooftop, rain outside" value="'+esc(ch.scene)+'">'+
+  '<label class="lab">Memory notes (they remember these)</label>'+
+  '<textarea id="profNotes" rows="3" placeholder="Things '+esc(c.name)+' should remember about you…">'+esc(ch.notes)+'</textarea>'+
+  (ch.memory.length?'<div class="small-note" style="margin-top:5px">Auto-remembered: '+esc(ch.memory.join(' · '))+'</div>':'')+
+  '<div style="height:12px"></div>'+
+  '<button class="btn" id="profChat">💬 Chat with '+esc(c.name)+'</button>'+
+  '<div style="height:8px"></div>'+
+  '<button class="btn ghost small" id="profSearch">🔍 Search this chat</button>'+
+  '<div id="searchBox"></div>'+
+  '<div style="height:8px"></div>'+
+  '<button class="btn danger small" id="profClear">Clear chat history</button>'+
+  (c.custom?'<div style="height:8px"></div><button class="btn danger small" id="profDelete">Delete this companion</button>':'');
+ drawPortrait($('profPort'),c);
+ $('profBody').querySelectorAll('[data-scen]').forEach(el=>el.addEventListener('click',()=>{
+  const s=c.scenarios[+el.dataset.scen];
+  if(tier<s.tier){toast('🔒 Reach <b>'+TIERS[s.tier]+'</b> affection with '+esc(c.name)+' to unlock “'+esc(s.t)+'”.');return;}
+  ch.scene=s.s;ch.paused=false;
+  ch.messages.push({role:'user',content:'[Scene: '+s.s+']',ts:Date.now()});
+  saveAll();show('chat');renderMessages(true);
+  if(settings.apiKey)companionReply(null);else apiErrorToast({});
+ }));
+ $('profScene').addEventListener('change',e=>{ch.scene=e.target.value;saveAll();toast('Scene set. 🌙')});
+ $('profNotes').addEventListener('change',e=>{ch.notes=e.target.value;saveAll();toast('Memory saved. 💜')});
+ $('profChat').addEventListener('click',()=>openChat(currentId));
+ $('profSearch').addEventListener('click',()=>{
+  $('searchBox').innerHTML='<input type="text" id="searchIn" placeholder="Search messages…" style="margin-top:7px"><div id="searchRes"></div>';
+  $('searchIn').focus();
+  $('searchIn').addEventListener('input',e=>{
+   const q=e.target.value.toLowerCase();
+   if(q.length<2){$('searchRes').innerHTML='';return;}
+   const hits=ch.messages.filter(m=>m.content.toLowerCase().includes(q)).slice(-8);
+   $('searchRes').innerHTML=hits.length?hits.map(m=>'<div class="small-note" style="margin-top:6px;padding:6px 8px" >'+
+    (m.role==='user'?'You: ':esc(c.name)+': ')+esc(m.content.slice(0,110))+'</div>').join('')
+    :'<div class="small-note" style="margin-top:6px">No matches.</div>';
+  });
+ });
+ let clearArm=false;
+ $('profClear').addEventListener('click',e=>{
+  if(!clearArm){clearArm=true;e.target.textContent='Tap again to confirm clear';return;}
+  ch.messages=[];ch.summary='';saveAll();toast('Chat cleared. Affection & memory kept.');openChat(currentId);});
+ const del=$('profDelete');
+ if(del){let arm=false;del.addEventListener('click',e=>{
+  if(!arm){arm=true;e.target.textContent='Tap again to delete forever';return;}
+  customs=customs.filter(x=>x.id!==c.id);delete chats[c.id];saveAll();show('gallery');
+  toast(esc(c.name)+' has been released. 👻');});}
+}
+/* ============================== BUILDER ============================== */
+let buildState={paletteIdx:0,motif:'none',hair:'long'};
+function renderBuilder(){
+ buildState={paletteIdx:0,motif:'none',hair:'long'};
+ $('buildBody').innerHTML=
+  '<canvas class="bigport" id="buildPort" width="208" height="208"></canvas>'+
+  '<label class="lab">Name</label><input type="text" id="bName" placeholder="e.g. Seraphine">'+
+  '<label class="lab">Age (adults only, 25+)</label><input type="number" id="bAge" value="30" min="25" max="9999">'+
+  '<label class="lab">Archetype</label><input type="text" id="bArch" placeholder="e.g. Fallen angel, pirate ghost…">'+
+  '<label class="lab">Tagline</label><input type="text" id="bTag" placeholder="One-line hook…">'+
+  '<label class="lab">Personality &amp; voice</label>'+
+  '<textarea id="bPersona" rows="4" placeholder="Who are they? How do they talk? What do they want? Mannerisms, pet names, dominant/submissive energy…"></textarea>'+
+  '<label class="lab">Greeting</label>'+
+  '<textarea id="bGreet" rows="2" placeholder="*materializes beside you* Well, hello…"></textarea>'+
+  '<label class="lab">Aura color</label><div class="swatches" id="bSwatches"></div>'+
+  '<label class="lab">Hair</label><div class="seg" id="bHair">'+
+   ['long','bob','spiky','wild','bun'].map(h=>'<button data-h="'+h+'"'+(h==='long'?' class="on"':'')+'>'+h+'</button>').join('')+'</div>'+
+  '<label class="lab">Motif</label><div class="seg" id="bMotif">'+
+   ['none','horns','wings','halo','fangs','circlet'].map(m=>'<button data-m="'+m+'"'+(m==='none'?' class="on"':'')+'>'+m+'</button>').join('')+'</div>'+
+  '<div style="height:14px"></div><button class="btn" id="bSave">✨ Summon companion</button>'+
+  '<p class="small-note" style="margin-top:8px;text-align:center">Custom companions are adults (25+) and follow your spice-level setting.</p>';
+ const sw=$('bSwatches');
+ PALETTES.forEach((p,i)=>{
+  const d=document.createElement('div');d.className='sw'+(i===0?' on':'');
+  d.style.background='linear-gradient(135deg,'+p.glow+','+p.accent+')';
+  d.addEventListener('click',()=>{buildState.paletteIdx=i;
+   sw.querySelectorAll('.sw').forEach((x,j)=>x.classList.toggle('on',j===i));preview();});
+  sw.appendChild(d);
+ });
+ $('bHair').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+  buildState.hair=b.dataset.h;
+  $('bHair').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));preview();}));
+ $('bMotif').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+  buildState.motif=b.dataset.m;
+  $('bMotif').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));preview();}));
+ function preview(){
+  const tmp=makeCustom({name:'Preview',paletteIdx:buildState.paletteIdx,motif:buildState.motif,hair:buildState.hair});
+  drawPortrait($('buildPort'),tmp);
+ }
+ preview();
+ $('bSave').addEventListener('click',()=>{
+  const name=$('bName').value.trim();
+  if(!name){toast('Give your companion a name first. 👻');return;}
+  let age=parseInt($('bAge').value)||0;
+  if(age<25){toast('🔞 Companions must be adults — age set to 25.');age=25;$('bAge').value=25;}
+  const persona=$('bPersona').value.trim();
+  const comp=makeCustom({name,age,archetype:$('bArch').value.trim()||'Custom companion',
+   tagline:$('bTag').value.trim(),paletteIdx:buildState.paletteIdx,motif:buildState.motif,hair:buildState.hair,
+   greeting:$('bGreet').value.trim(),
+   persona:persona?('You are '+name+', a '+age+'-year-old adult. '+persona):''});
+  customs.push(comp);saveAll();toast('✨ '+esc(name)+' has been summoned!');
+  openChat(comp.id);
+ });
+}
+/* ============================== SETTINGS ============================== */
+function tglRow(id,label,on){
+ return '<div class="tglrow"><span>'+label+'</span><div class="tgl'+(on?' on':'')+'" id="'+id+'"><i></i></div></div>';
+}
+function renderSettings(){
+ const modelOpts=MODELS.map(m=>'<option value="'+m.id+'"'+(settings.model===m.id?' selected':'')+'>'+esc(m.name)+'</option>').join('');
+ const curModel=MODELS.find(m=>m.id===settings.model);
+ $('setBody').innerHTML=
+  '<label class="lab">OpenRouter API key (stored only on this device)</label>'+
+  '<input type="password" id="sKey" placeholder="sk-or-v1-..." value="'+esc(settings.apiKey)+'" autocomplete="off">'+
+  '<div class="small-note" style="margin-top:4px">Free key at <b>openrouter.ai/keys</b>. '+
+  '<span id="sKeyShow" style="color:#e0aaff;cursor:pointer">show</span> · '+
+  '<span id="sKeyClear" style="color:#ff8fbf;cursor:pointer">remove key</span></div>'+
+  '<label class="lab">Model</label><select id="sModel">'+modelOpts+'</select>'+
+  '<div class="small-note" id="sModelNote" style="margin-top:4px">'+esc(curModel?curModel.note:'')+'</div>'+
+  '<label class="lab">Custom model ID (overrides picker)</label>'+
+  '<input type="text" id="sCustomModel" placeholder="e.g. sao10k/l3.3-euryale-70b" value="'+esc(settings.customModel)+'">'+
+  '<label class="lab">Spice level</label><div class="seg" id="sSpice">'+
+   [['romantic','💗 Romantic'],['spicy','🌶️ Spicy'],['uncensored','🔥 Uncensored']].map(([v,l])=>
+    '<button data-v="'+v+'"'+(settings.spice===v?' class="on"':'')+'>'+l+'</button>').join('')+'</div>'+
+  '<div class="small-note" style="margin-top:4px">Free/filtered models may still fade to black. ★ RP models follow Uncensored best.</div>'+
+  '<label class="lab">Creativity (temperature) · <span id="sTempVal">'+settings.temperature+'</span></label>'+
+  '<input type="range" id="sTemp" min="0.2" max="1.4" step="0.05" value="'+settings.temperature+'">'+
+  '<label class="lab">Your name</label><input type="text" id="sName" placeholder="What should they call you?" value="'+esc(settings.userName)+'">'+
+  '<label class="lab">Your persona (optional)</label>'+
+  '<textarea id="sPersona" rows="2" placeholder="Who are you in the story? Looks, vibe, preferences…">'+esc(settings.persona)+'</textarea>'+
+  '<label class="lab">Safeword (stops any scene instantly)</label>'+
+  '<input type="text" id="sSafe" value="'+esc(settings.safeword)+'">'+
+  tglRow('sSound','🔔 UI sounds',settings.sound)+
+  tglRow('sParticles','✨ Ambient particles',settings.particles)+
+  tglRow('sTts','🔊 Read replies aloud (TTS)',settings.tts)+
+  '<label class="lab">Your data</label>'+
+  '<button class="btn ghost small" id="sExport">⬇ Export chats (JSON)</button><div style="height:7px"></div>'+
+  '<button class="btn ghost small" id="sImportBtn">⬆ Import chats (JSON)</button>'+
+  '<textarea id="sImport" rows="3" placeholder="Paste exported JSON here, then tap Import again" style="display:none;margin-top:7px"></textarea>'+
+  '<div style="height:7px"></div>'+
+  '<button class="btn danger small" id="sClear">Erase all data</button>'+
+  '<p class="small-note" style="margin-top:12px;text-align:center">Ghost Companions · adults only (18+)<br>All companions are adults. All stories consensual.<br>Your key &amp; chats never leave this device.</p>';
+ $('sKey').addEventListener('change',e=>{settings.apiKey=e.target.value.trim();saveAll();
+  toast(settings.apiKey?'🗝️ Key saved on this device.':'Key removed.');});
+ $('sKeyShow').addEventListener('click',()=>{const k=$('sKey');
+  k.type=k.type==='password'?'text':'password';$('sKeyShow').textContent=k.type==='password'?'show':'hide';});
+ $('sKeyClear').addEventListener('click',()=>{settings.apiKey='';$('sKey').value='';saveAll();toast('Key removed from this device.');});
+ $('sModel').addEventListener('change',e=>{settings.model=e.target.value;saveAll();
+  const m=MODELS.find(x=>x.id===settings.model);$('sModelNote').textContent=m?m.note:'';});
+ $('sCustomModel').addEventListener('change',e=>{settings.customModel=e.target.value.trim();saveAll();
+  toast(settings.customModel?'Custom model set: '+esc(settings.customModel):'Using picker model.');});
+ $('sSpice').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+  settings.spice=b.dataset.v;saveAll();
+  $('sSpice').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+  toast('Spice level: <b>'+b.textContent+'</b>');}));
+ $('sTemp').addEventListener('input',e=>{settings.temperature=parseFloat(e.target.value);
+  $('sTempVal').textContent=settings.temperature;saveAll();});
+ $('sName').addEventListener('change',e=>{settings.userName=e.target.value.trim();saveAll();});
+ $('sPersona').addEventListener('change',e=>{settings.persona=e.target.value.trim();saveAll();});
+ $('sSafe').addEventListener('change',e=>{settings.safeword=e.target.value.trim()||'safeword';saveAll();
+  toast('Safeword set to “'+esc(settings.safeword)+'”.');});
+ const wireTgl=(id,key)=>{$(id).addEventListener('click',()=>{settings[key]=!settings[key];
+  $(id).classList.toggle('on',settings[key]);saveAll();blip(settings[key]?880:440,.1);});};
+ wireTgl('sSound','sound');wireTgl('sParticles','particles');wireTgl('sTts','tts');
+ $('sExport').addEventListener('click',()=>{
+  const data=JSON.stringify({app:'ghost-companions',version:2,chats,customs,
+   settings:Object.assign({},settings,{apiKey:''})},null,1);
+  try{const blob=new Blob([data],{type:'application/json'});
+   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+   a.download='ghost-companions-export.json';a.click();
+   toast('⬇ Export downloaded (API key excluded).');
+  }catch(e){const t=$('sImport');t.style.display='block';t.value=data;
+   toast('Copy the JSON below to save your export.');}
+ });
+ let importArm=false;
+ $('sImportBtn').addEventListener('click',()=>{
+  const t=$('sImport');
+  if(!importArm){t.style.display='block';t.focus();importArm=true;
+   toast('Paste your export JSON, then tap Import again.');return;}
+  try{const data=JSON.parse(t.value);
+   if(data.chats)chats=data.chats;
+   if(data.customs)customs=data.customs;
+   if(data.settings)settings=Object.assign(settings,data.settings,{apiKey:settings.apiKey});
+   saveAll();toast('⬆ Import complete. Welcome back. 💜');show('gallery');
+  }catch(e){toast('⚠️ That JSON didn\'t parse. Check the paste and try again.');}
+ });
+ let clearArm=false;
+ $('sClear').addEventListener('click',e=>{
+  if(!clearArm){clearArm=true;e.target.textContent='Tap again to erase EVERYTHING';return;}
+  ['gc2_settings','gc2_chats','gc2_customs','gc2_ageOk','gc2_migrated'].forEach(k=>store.del(k));
+  location.reload();});
+}
+/* ============================== WIRING ============================== */
+$('ageYes').addEventListener('click',()=>{ageOk=true;store.set('gc2_ageOk',true);blip(880,.15);
+ show(settings.apiKey?'gallery':'setup');});
+$('ageNo').addEventListener('click',()=>{$('ageNoMsg').style.display='block';});
+$('setupSave').addEventListener('click',()=>{
+ const k=$('setupKey').value.trim();
+ if(!k){toast('Paste your OpenRouter key, or tap “Explore first”.');return;}
+ settings.apiKey=k;saveAll();toast('🗝️ Key saved. Welcome to the haunted house.');show('gallery');});
+$('setupSkip').addEventListener('click',()=>show('gallery'));
+$('galCreate').addEventListener('click',()=>show('builder'));
+$('galSettings').addEventListener('click',()=>show('settings'));
+$('chatBack').addEventListener('click',()=>show('gallery'));
+$('chatProfile').addEventListener('click',()=>{renderProfile();show('profile');});
+$('profBack').addEventListener('click',()=>show('chat'));
+$('profFav').addEventListener('click',()=>{const ch=chatOf(currentId);
+ ch.favorite=!ch.favorite;saveAll();renderProfile();});
+$('buildBack').addEventListener('click',()=>show('gallery'));
+$('setBack').addEventListener('click',()=>show('gallery'));
+$('sendBtn').addEventListener('click',sendCurrent);
+$('toolContinue').addEventListener('click',continueScene);
+$('toolRegen').addEventListener('click',regenerate);
+$('toolSafe').addEventListener('click',safewordPause);
+const inputEl=$('input');
+inputEl.addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendCurrent();}});
+inputEl.addEventListener('input',()=>{inputEl.style.height='auto';
+ inputEl.style.height=Math.min(64,inputEl.scrollHeight)+'px';});
+/* R1 wheel + side button */
+addEventListener('scrollDown',()=>r1Scroll(1));
+addEventListener('scrollUp',()=>r1Scroll(-1));
+addEventListener('sideClick',()=>{
+ if(curScreen==='chat')sendCurrent();
+ else if(curScreen==='gallery'){const comps=sortedCompanions();
+  if(comps[focusIdx])openChat(comps[focusIdx].id);}
+ else if(curScreen==='age')$('ageYes').click();
+});
+function r1Scroll(dir){
+ if(curScreen==='gallery'){
+  const comps=sortedCompanions();
+  focusIdx=Math.max(0,Math.min(comps.length-1,focusIdx+dir));
+  renderGallery();
+  const card=$('galleryList').children[focusIdx];
+  if(card)card.scrollIntoView({block:'nearest'});
+ }else if(curScreen==='chat'){
+  $('msgList').scrollTop+=dir*46;
+ }else{
+  const sc=document.querySelector('#scr-'+curScreen+' .scroll');
+  if(sc)sc.scrollTop+=dir*46;
+ }
+}
+addEventListener('keydown',e=>{
+ if(curScreen==='gallery'&&(e.key==='ArrowDown'||e.key==='ArrowUp')){
+  e.preventDefault();r1Scroll(e.key==='ArrowDown'?1:-1);}
+ if(curScreen==='gallery'&&e.key==='Enter'){
+  const comps=sortedCompanions();if(comps[focusIdx])openChat(comps[focusIdx].id);}
+ if(e.key==='Escape'&&curScreen!=='gallery'&&curScreen!=='age')show('gallery');
+});
+/* ============================== INIT + HOOKS ============================== */
+migrate();fit();
+show(!ageOk?'age':(settings.apiKey?'gallery':'setup'));
+window.__gc={
+ get state(){return{screen:curScreen,currentId,settings,chats,customs,ageOk,busy}},
+ companions:()=>allCompanions(),show,openChat,sendCurrent,regenerate,continueScene,
+ safewordPause,systemPrompt,buildPayload,drawPortrait,
+ get lastRequest(){return lastRequest},
+ setAffection(id,v){chatOf(id).affection=v;saveAll();if(id===currentId){renderMessages(true)}},
+ setKey(k){settings.apiKey=k;saveAll()},
+ setSpice(s){settings.spice=s;saveAll()},
+ acceptAge(){ageOk=true;store.set('gc2_ageOk',true)},
+ mockFetch(fn){window.__gcFetch=fn},
+ clearMock(){delete window.__gcFetch}
+};
+</script>
 </body>
 </html>
